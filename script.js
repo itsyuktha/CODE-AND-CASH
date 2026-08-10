@@ -1,12 +1,19 @@
-let expenses = [];
-let total = 0;
+let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+
+let total = expenses.reduce(function(sum, expense) {
+    return sum + expense.amount;
+}, 0);
+
+const nameInput = document.getElementById("expenseName");
+const amountInput = document.getElementById("expenseAmount");
+const expenseList = document.getElementById("expenseList");
+const totalDisplay = document.getElementById("total");
+
+function saveExpenses() {
+    localStorage.setItem("expenses", JSON.stringify(expenses));
+}
 
 function addExpense() {
-    const nameInput = document.getElementById("expenseName");
-    const amountInput = document.getElementById("expenseAmount");
-    const expenseList = document.getElementById("expenseList");
-    const totalDisplay = document.getElementById("total");
-
     const name = nameInput.value.trim();
     const amount = Number(amountInput.value);
 
@@ -24,16 +31,33 @@ function addExpense() {
     expenses.push(expense);
     total += amount;
 
+    saveExpenses();
     displayExpenses();
 
     nameInput.value = "";
     amountInput.value = "";
 }
 
-function displayExpenses() {
-    const expenseList = document.getElementById("expenseList");
-    const totalDisplay = document.getElementById("total");
+function deleteExpense(id) {
+    const expense = expenses.find(function(item) {
+        return item.id === id;
+    });
 
+    if (!expense) {
+        return;
+    }
+
+    total -= expense.amount;
+
+    expenses = expenses.filter(function(item) {
+        return item.id !== id;
+    });
+
+    saveExpenses();
+    displayExpenses();
+}
+
+function displayExpenses() {
     expenseList.innerHTML = "";
 
     expenses.forEach(function(expense) {
@@ -61,20 +85,4 @@ function displayExpenses() {
     totalDisplay.textContent = `₹${total.toFixed(2)}`;
 }
 
-function deleteExpense(id) {
-    const expense = expenses.find(function(item) {
-        return item.id === id;
-    });
-
-    if (!expense) {
-        return;
-    }
-
-    total -= expense.amount;
-
-    expenses = expenses.filter(function(item) {
-        return item.id !== id;
-    });
-
-    displayExpenses();
-}
+displayExpenses();
