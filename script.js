@@ -1,9 +1,5 @@
 let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
 
-let total = expenses.reduce(function(sum, expense) {
-    return sum + expense.amount;
-}, 0);
-
 const nameInput = document.getElementById("expenseName");
 const amountInput = document.getElementById("expenseAmount");
 const expenseList = document.getElementById("expenseList");
@@ -29,7 +25,6 @@ function addExpense() {
     };
 
     expenses.push(expense);
-    total += amount;
 
     saveExpenses();
     displayExpenses();
@@ -39,18 +34,8 @@ function addExpense() {
 }
 
 function deleteExpense(id) {
-    const expense = expenses.find(function(item) {
-        return item.id === id;
-    });
-
-    if (!expense) {
-        return;
-    }
-
-    total -= expense.amount;
-
-    expenses = expenses.filter(function(item) {
-        return item.id !== id;
+    expenses = expenses.filter(function(expense) {
+        return expense.id !== id;
     });
 
     saveExpenses();
@@ -60,7 +45,11 @@ function deleteExpense(id) {
 function displayExpenses() {
     expenseList.innerHTML = "";
 
+    let total = 0;
+
     expenses.forEach(function(expense) {
+        total += expense.amount;
+
         const expenseItem = document.createElement("li");
 
         const name = document.createElement("span");
@@ -71,6 +60,7 @@ function displayExpenses() {
 
         const deleteButton = document.createElement("button");
         deleteButton.textContent = "🗑️";
+
         deleteButton.onclick = function() {
             deleteExpense(expense.id);
         };
@@ -86,3 +76,5 @@ function displayExpenses() {
 }
 
 displayExpenses();
+
+    
