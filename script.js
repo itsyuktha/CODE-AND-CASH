@@ -1,3 +1,4 @@
+let expenses = [];
 let total = 0;
 
 function addExpense() {
@@ -14,19 +15,66 @@ function addExpense() {
         return;
     }
 
+    const expense = {
+        id: Date.now(),
+        name: name,
+        amount: amount
+    };
+
+    expenses.push(expense);
     total += amount;
 
-    const expenseItem = document.createElement("li");
-
-    expenseItem.innerHTML = `
-        <span>${name}</span>
-        <strong>₹${amount.toFixed(2)}</strong>
-    `;
-
-    expenseList.appendChild(expenseItem);
-
-    totalDisplay.textContent = `₹${total.toFixed(2)}`;
+    displayExpenses();
 
     nameInput.value = "";
     amountInput.value = "";
+}
+
+function displayExpenses() {
+    const expenseList = document.getElementById("expenseList");
+    const totalDisplay = document.getElementById("total");
+
+    expenseList.innerHTML = "";
+
+    expenses.forEach(function(expense) {
+        const expenseItem = document.createElement("li");
+
+        const name = document.createElement("span");
+        name.textContent = expense.name;
+
+        const amount = document.createElement("strong");
+        amount.textContent = `₹${expense.amount.toFixed(2)}`;
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "🗑️";
+        deleteButton.onclick = function() {
+            deleteExpense(expense.id);
+        };
+
+        expenseItem.appendChild(name);
+        expenseItem.appendChild(amount);
+        expenseItem.appendChild(deleteButton);
+
+        expenseList.appendChild(expenseItem);
+    });
+
+    totalDisplay.textContent = `₹${total.toFixed(2)}`;
+}
+
+function deleteExpense(id) {
+    const expense = expenses.find(function(item) {
+        return item.id === id;
+    });
+
+    if (!expense) {
+        return;
+    }
+
+    total -= expense.amount;
+
+    expenses = expenses.filter(function(item) {
+        return item.id !== id;
+    });
+
+    displayExpenses();
 }
