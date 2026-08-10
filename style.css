@@ -89,3 +89,15 @@ li {
     background: #f7f7f7;
     border-radius: 10px;
 }
+li button {
+    padding: 6px 10px;
+    background: #ff5c5c;
+    color: white;
+    font-size: 13px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+li button:hover {
+    opacity: 0.8;
+}
